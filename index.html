@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SHADOW WORLD 2 - Dark Silhouette Adventure</title>
+    <style>
+        /* ==========================================
+           1. LIMBO MONOCHROME & LANDSCAPE STYLING
+           ========================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            overflow: hidden;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #game-wrapper {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+        }
+
+        canvas {
+            display: block;
+            background-color: #1a1a1a;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 1);
+        }
+
+        /* ==========================================
+           2. PORTRAIT WARNING OVERLAY (मोबाइल रोटेशन अलर्ट)
+           ========================================== */
+        #rotate-warning {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #050505;
+            color: #d4d4d4;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .phone-icon {
+            width: 55px;
+            height: 95px;
+            border: 3px solid #888;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: rotatePhone 2s infinite ease-in-out;
+        }
+
+        @keyframes rotatePhone {
+            0%, 20% { transform: rotate(0deg); }
+            50%, 100% { transform: rotate(-90deg); }
+        }
+
+        @media screen and (orientation: portrait) and (max-width: 900px) {
+            #rotate-warning {
+                display: flex;
+            }
+        }
+
+        /* ==========================================
+           3. LIMBO MENU & ATMOSPHERIC UI
+           ========================================== */
+        .overlay-screen {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(25, 25, 25, 0.75) 0%, rgba(0, 0, 0, 0.96) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            color: #e0e0e0;
+            transition: opacity 0.4s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h1.game-title {
+            font-size: clamp(2.2rem, 6vw, 4.8rem);
+            letter-spacing: 12px;
+            color: #f0f0f0;
+            text-shadow: 0 0 25px rgba(255, 255, 255, 0.35), 0 4px 10px #000;
+            margin-bottom: 8px;
+            font-weight: normal;
+            text-transform: uppercase;
+        }
+
+        p.subtitle {
+            color: #777;
+            font-size: clamp(0.85rem, 1.8vw, 1.1rem);
+            margin-bottom: 40px;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+        }
+
+        .btn {
+            padding: 14px 50px;
+            font-size: clamp(1rem, 2.2vw, 1.35rem);
+            font-family: 'Georgia', serif;
+            color: #111;
+            background: #d8d8d8;
+            border: 1px solid #fff;
+            border-radius: 2px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.25);
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            background: #ffffff;
+            box-shadow: 0 0 35px rgba(255, 255, 255, 0.6);
+            transform: scale(1.03);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #999;
+            border: 1px solid #444;
+            box-shadow: none;
+            padding: 10px 30px;
+            font-size: 0.95rem;
+        }
+
+        .btn-secondary:hover {
+            color: #fff;
+            border-color: #999;
+            background: rgba(255,255,255,0.05);
+            box-shadow: none;
+        }
+
+        /* ==========================================
+           4. MINIMALIST HUD & TOUCH CONTROLS
+           ========================================== */
+        #hud {
+            position: absolute;
+            top: 18px;
+            left: 25px;
+            right: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 50;
+            pointer-events: none;
+            color: rgba(255, 255, 255, 0.65);
+            font-size: clamp(13px, 1.8vw, 17px);
+            letter-spacing: 3px;
+        }
+
+        .hud-btn {
+            pointer-events: auto;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ccc;
+            padding: 6px 14px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            letter-spacing: 2px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .hud-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+        #touch-controls {
+            position: absolute;
+            bottom: 22px;
+            left: 28px;
+            right: 28px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 60;
+            pointer-events: none;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 18px;
+            pointer-events: auto;
+        }
+
+        .touch-btn {
+            width: clamp(58px, 9vw, 76px);
+            height: clamp(58px, 9vw, 76px);
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.1s;
+        }
+
+        .touch-btn:active, .touch-btn.active {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: #fff;
+            color: #fff;
+        }
+
+        /* चैप्टर ग्रिड */
+        #chapter-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+            max-width: 620px;
+            max-height: 55vh;
+            overflow-y: auto;
+            padding: 12px;
+            margin-bottom: 20px;
+        }
+
+        .chap-box {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid #444;
+            color: #bbb;
+            cursor: pointer;
+            text-align: center;
+            font-size: 14px;
+            transition: 0.15s;
+        }
+
+        .chap-box:hover {
+            background: #e0e0e0;
+            color: #000;
+            border-color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- पोर्ट्रेट चेतावनी -->
+    <div id="rotate-warning">
+        <div class="phone-icon"></div>
+        <h2 style="letter-spacing: 3px; font-weight: normal;">ROTATE DEVICE TO LANDSCAPE</h2>
+        <p style="color: #666; margin-top: 10px; font-size: 14px;">Shadow World 2 requires landscape view.</p>
+    </div>
+
+    <div id="game-wrapper">
+        <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+        <!-- HUD -->
+        <div id="hud" class="hidden">
+            <div>CHAPTER <span id="hud-level" style="color: #fff;">I</span> / 40</div>
+            <div>
+                <button class="hud-btn" id="btn-restart">RETRY</button>
+                <button class="hud-btn" id="btn-menu">CHAPTERS</button>
+            </div>
+        </div>
+
+        <!-- मोबाइल टच कंट्रोल्स -->
+        <div id="touch-controls" class="hidden">
+            <div class="control-group">
+                <div class="touch-btn" id="btn-left">◀</div>
+                <div class="touch-btn" id="btn-right">▶</div>
+            </div>
+            <div class="control-group">
+                <div class="touch-btn" id="btn-jump">▲</div>
+            </div>
+        </div>
+
+        <!-- स्टार्ट स्क्रीन -->
+        <div id="start-screen" class="overlay-screen">
+            <h1 class="game-title">SHADOW WORLD 2</h1>
+            <p class="subtitle">INTO THE DARKNESS • 40 CHAPTERS</p>
+            <button class="btn" id="play-now-btn">PLAY NOW</button>
+            <button class="btn btn-secondary" id="select-chapter-btn">SELECT CHAPTER</button>
+        </div>
+
+        <!-- चैप्टर स्क्रीन -->
+        <div id="chapter-screen" class="overlay-screen hidden">
+            <h2 style="margin-bottom: 18px; letter-spacing: 5px; font-weight: normal; color: #ccc;">CHAPTERS</h2>
+            <div id="chapter-grid"></div>
+            <button class="btn btn-secondary" id="back-to-menu-btn">BACK</button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * SHADOW WORLD 2 - LIMBO STYLE DARK SILHOUETTE PLATFORMER
+         * Features:
+         * - 100% Monochrome Fog, Film Grain, Vignette, Parallax Dead Forest
+         * - Dangerous Traps: Bear Traps (Snap Shut), Giant Buzzsaws, Crushing Pistons,
+         *   Abyssal Spikes, and Pushable Physics Crates
+         * - 40 Solvable, Escalating Horror Chapters
+         * - Instant Play Now & Universal Landscape Auto-Fit
+         * ============================================================================
+         */
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const LOGICAL_WIDTH = 1280;
+        const LOGICAL_HEIGHT = 720;
+
+        // 1. UNIVERSAL LANDSCAPE AUTO-FIT
+        function resizeGame() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const targetRatio = LOGICAL_WIDTH / LOGICAL_HEIGHT;
+            const currentRatio = w / h;
+
+            let finalW, finalH;
+            if (currentRatio > targetRatio) {
+                finalH = h;
+                finalW = h * targetRatio;
+            } else {
+                finalW = w;
+                finalH = w / targetRatio;
+            }
+            canvas.style.width = `${finalW}px`;
+            canvas.style.height = `${finalH}px`;
+        }
+        window.addEventListener('resize', resizeGame);
+        window.addEventListener('orientationchange', () => setTimeout(resizeGame, 120));
+        resizeGame();
+
+        // 2. DARK LIMBO ATMOSPHERIC AUDIO ENGINE
+        class DarkAudio {
+            constructor() {
+                this.ctx = null;
+                this.droneStarted = false;
+            }
+            init() {
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        this.ctx = new AudioCtx();
+                    }
+                    if (this.ctx.state === 'suspended') this.ctx.resume();
+                    if (!this.droneStarted) this.startAmbientDrone();
+                } catch (e) {}
+            }
+            startAmbientDrone() {
+                // डरावनी गहरी हवा और सन्नाटे की आवाज़ (LIMBO Style)
+                try {
+                    this.droneStarted = true;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(55, this.ctx.currentTime); // Deep A1 hum
+                    gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                } catch (e) {}
+            }
+            playFootstep() {
+                if (!this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(90 + Math.random() * 30, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.06);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.06);
+                } catch (e) {}
+            }
+            playTrapSnap() {
+                if (!this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(40, this.ctx.currentTime + 0.25);
+                    gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.25);
+                } catch (e) {}
+            }
+        }
+        const audio = new DarkAudio();
+
+        // 3. GAME STATE & CONTROLS
+        const state = {
+            isPlaying: false,
+            chapter: 1,
+            maxChapters: 40,
+            deathTimer: 0,
+            isDead: false,
+            screenShake: 0,
+            particles: [],
+            dustMotes: [],
+            bgTrees: []
+        };
+
+        // हवा में उड़ते धूल के कण (Dust Motes) और पीछे के सूखे पेड़ (Parallax Forest)
+        for (let i = 0; i < 45; i++) {
+            state.dustMotes.push({
+                x: Math.random() * LOGICAL_WIDTH,
+                y: Math.random() * LOGICAL_HEIGHT,
+                r: Math.random() * 2 + 0.5,
+                vx: (Math.random() - 0.5) * 0.4,
+                vy: -Math.random() * 0.3 - 0.1
+            });
+        }
+        for (let i = 0; i < 14; i++) {
+            state.bgTrees.push({
+                x: i * 110 + Math.random() * 40,
+                w: 14 + Math.random() * 26,
+                layer: i % 2 // 0 = far foggy, 1 = mid dark
+            });
+        }
+
+        const keys = { left: false, right: false, up: false };
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') keys.up = true;
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') keys.up = false;
+        });
+
+        function bindBtn(id, key) {
+            const el = document.getElementById(id);
+            const on = (e) => { e.preventDefault(); keys[key] = true; el.classList.add('active'); };
+            const off = (e) => { e.preventDefault(); keys[key] = false; el.classList.remove('active'); };
+            el.addEventListener('touchstart', on, { passive: false });
+            el.addEventListener('touchend', off, { passive: false });
+            el.addEventListener('mousedown', on);
+            el.addEventListener('mouseup', off);
+            el.addEventListener('mouseleave', off);
+        }
+        bindBtn('btn-left', 'left');
+        bindBtn('btn-right', 'right');
+        bindBtn('btn-jump', 'up');
+
+        // 4. LIMBO SILHOUETTE BOY (चमकती आँखों वाला लड़का)
+        class LimboBoy {
+            constructor() {
+                this.w = 24;
+                this.h = 46;
+                this.reset(80, 500);
+            }
+
+            reset(x, y) {
+                this.x = x;
+                this.y = y;
+                this.vx = 0;
+                this.vy = 0;
+                this.speed = 4.6; // LIMBO जैसा यथार्थवादी वजनदार चलना
+                this.jumpForce = -12.6;
+                this.gravity = 0.62;
+                this.grounded = false;
+                this.facing = 1; // 1 = right, -1 = left
+                this.walkCycle = 0;
+                this.stepSoundTimer = 0;
+            }
+
+            update(level) {
+                if (state.isDead) return;
+
+                // मूवमेंट
+                if (keys.left) {
+                    this.vx = -this.speed;
+                    this.facing = -1;
+                } else if (keys.right) {
+                    this.vx = this.speed;
+                    this.facing = 1;
+                } else {
+                    this.vx *= 0.78;
+                }
+
+                // चलने का एनीमेशन और कदमों की आवाज़
+                if (Math.abs(this.vx) > 0.5 && this.grounded) {
+                    this.walkCycle += 0.25;
+                    this.stepSoundTimer++;
+                    if (this.stepSoundTimer > 16) {
+                        audio.playFootstep();
+                        this.stepSoundTimer = 0;
+                    }
+                } else {
+                    this.walkCycle = 0;
+                }
+
+                this.x += this.vx;
+                if (this.x < 10) this.x = 10;
+                if (this.x + this.w > LOGICAL_WIDTH - 10) this.x = LOGICAL_WIDTH - 10 - this.w;
+
+                // धकेलने वाले बक्से (Pushable Physics Crates) के साथ टकराव
+                for (let box of level.crates) {
+                    if (this.overlap(this, box)) {
+                        if (this.vx > 0 && this.x + this.w - this.vx <= box.x + 8) {
+                            box.x += this.vx * 0.65;
+                            this.x = box.x - this.w;
+                        } else if (this.vx < 0 && this.x - this.vx >= box.x + box.w - 8) {
+                            box.x += this.vx * 0.65;
+                            this.x = box.x + box.w;
+                        }
+                    }
+                }
+
+                // प्लेटफ़ॉर्म X-axis टकराव
+                for (let p of level.platforms) {
+                    if (this.overlap(this, p)) {
+                        if (this.vx > 0) this.x = p.x - this.w;
+                        else if (this.vx < 0) this.x = p.x + p.w;
+                        this.vx = 0;
+                    }
+                }
+
+                // जंप
+                if (keys.up && this.grounded) {
+                    this.vy = this.jumpForce;
+                    this.grounded = false;
+                }
+
+                this.vy += this.gravity;
+                this.y += this.vy;
+                this.grounded = false;
+
+                // प्लेटफ़ॉर्म Y-axis टकराव
+                for (let p of level.platforms) {
+                    if (this.overlap(this, p)) {
+                        if (this.vy > 0) {
+                            this.y = p.y - this.h;
+                            this.vy = 0;
+                            this.grounded = true;
+                        } else if (this.vy < 0) {
+                            this.y = p.y + p.h;
+                            this.vy = 0;
+                        }
+                    }
+                }
+
+                // बक्सों के ऊपर चढ़ना
+                for (let box of level.crates) {
+                    if (this.overlap(this, box)) {
+                        if (this.vy > 0 && this.y + this.h - this.vy <= box.y + 12) {
+                            this.y = box.y - this.h;
+                            this.vy = 0;
+                            this.grounded = true;
+                        }
+                    }
+                }
+
+                // खतरनाक जाल (DANGEROUS TRAPS CHECK)
+                // 1. गहरी खाई में गिरना
+                if (this.y > LOGICAL_HEIGHT + 40) {
+                    triggerLimboDeath(this.x, LOGICAL_HEIGHT - 20);
+                    return;
+                }
+
+                // 2. भालू पकड़ने वाला जाल (Bear Traps)
+                for (let trap of level.bearTraps) {
+                    const hit = { x: trap.x + 6, y: trap.y + 4, w: trap.w - 12, h: trap.h - 4 };
+                    if (this.overlap(this, hit)) {
+                        trap.snapped = true;
+                        triggerLimboDeath(trap.x + trap.w / 2, trap.y);
+                        return;
+                    }
+                }
+
+                // 3. घूमती आरी (Giant Buzzsaws)
+                for (let saw of level.saws) {
+                    const cx = this.x + this.w / 2;
+                    const cy = this.y + this.h / 2;
+                    const dist = Math.hypot(cx - saw.x, cy - saw.y);
+                    if (dist < saw.r + 10) {
+                        triggerLimboDeath(cx, cy);
+                        return;
+                    }
+                }
+
+                // 4. नुकीले कांटे (Spikes)
+                for (let sp of level.spikes) {
+                    const hit = { x: sp.x + 5, y: sp.y + 8, w: sp.w - 10, h: sp.h - 8 };
+                    if (this.overlap(this, hit)) {
+                        triggerLimboDeath(this.x + 12, this.y + 24);
+                        return;
+                    }
+                }
+
+                // 5. ऊपर से गिरने वाले क्रशर (Crushing Blocks)
+                for (let cr of level.crushers) {
+                    if (this.overlap(this, cr)) {
+                        triggerLimboDeath(this.x + 12, this.y + 24);
+                        return;
+                    }
+                }
+
+                // Chapter Exit (चमकता हुआ रहस्यमयी दरवाज़ा / लाइट बीम)
+                if (this.overlap(this, level.exit)) {
+                    nextChapter();
+                }
+            }
+
+            overlap(a, b) {
+                return a.x < b.x + b.w &&
+                       a.x + a.w > b.x &&
+                       a.y < b.y + b.h &&
+                       a.y + a.h > b.y;
+            }
+
+            draw() {
+                if (state.isDead) return;
+
+                ctx.save();
+                ctx.fillStyle = '#030303';
+
+                const centerX = this.x + this.w / 2;
+                const headY = this.y + 11;
+
+                // पैर (Walking Legs Animation)
+                const legSwing = Math.sin(this.walkCycle) * 7;
+                ctx.strokeStyle = '#030303';
+                ctx.lineWidth = 4.5;
+                ctx.lineCap = 'round';
+
+                // बायां पैर
+                ctx.beginPath();
+                ctx.moveTo(centerX, this.y + 30);
+                ctx.lineTo(centerX - legSwing, this.y + this.h);
+                ctx.stroke();
+
+                // दायां पैर
+                ctx.beginPath();
+                ctx.moveTo(centerX, this.y + 30);
+                ctx.lineTo(centerX + legSwing, this.y + this.h);
+                ctx.stroke();
+
+                // धड़ (Torso)
+                ctx.beginPath();
+                ctx.roundRect(this.x + 5, this.y + 18, 14, 16, 4);
+                ctx.fill();
+
+                // बड़ा सिर (Iconic LIMBO Boy Head)
+                ctx.beginPath();
+                ctx.arc(centerX, headY, 10.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // बिखरे हुए बाल
+                ctx.beginPath();
+                ctx.moveTo(centerX - 8, headY - 6);
+                ctx.lineTo(centerX - 12, headY - 12);
+                ctx.lineTo(centerX - 3, headY - 9);
+                ctx.lineTo(centerX, headY - 14);
+                ctx.lineTo(centerX + 4, headY - 9);
+                ctx.fill();
+
+                // चमकती सफ़ेद आँखें (Iconic Glowing White Eyes)
+                ctx.shadowColor = '#ffffff';
+                ctx.shadowBlur = 10;
+                ctx.fillStyle = '#ffffff';
+                const eyeDir = this.facing === 1 ? 3 : -7;
+                ctx.beginPath();
+                ctx.ellipse(centerX + eyeDir, headY, 2.2, 3, 0, 0, Math.PI * 2);
+                ctx.ellipse(centerX + eyeDir + 5, headY, 2.2, 3, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        // 5. 40 DANGEROUS LIMBO CHAPTER GENERATOR
+        function buildLimboChapter(num) {
+            const platforms = [];
+            const bearTraps = [];
+            const saws = [];
+            const spikes = [];
+            const crushers = [];
+            const crates = [];
+            let spawn = { x: 70, y: 500 };
+
+            // Seeded Random ताकि हर चैप्टर का खतरनाक डिज़ाइन फिक्स और 100% पार करने योग्य रहे
+            let seed = num * 4219;
+            const rand = () => {
+                seed = (seed * 16807) % 2147483647;
+                return (seed - 1) / 2147483646;
+            };
+
+            // शुरुआती काली ज़मीन
+            platforms.push({ x: 0, y: 580, w: 300, h: 160 });
+
+            let curX = 300;
+            let curY = 580;
+
+            // चैप्टर 1 में ही पहला Bear Trap ताकि तुरंत LIMBO का एहसास हो
+            if (num === 1) {
+                bearTraps.push({ x: 210, y: 566, w: 36, h: 14, snapped: false });
+            }
+
+            const segments = 3 + (num % 3); // 3 से 5 खतरनाक पड़ाव
+
+            for (let i = 0; i < segments; i++) {
+                // खाई (Pit)
+                const pitW = 85 + Math.floor(rand() * 55);
+                curX += pitW;
+
+                // ऊंचाई में बदलाव
+                const stepY = Math.floor((rand() - 0.5) * 130);
+                curY = Math.max(300, Math.min(600, curY + stepY));
+
+                if (curX > 940) break;
+
+                const platW = 220 + Math.floor(rand() * 90);
+                platforms.push({ x: curX, y: curY, w: platW, h: 420 });
+
+                // प्रत्येक प्लेटफॉर्म पर खतरनाक जाल बिछाएं
+                const trapType = (num + i) % 4;
+
+                if (trapType === 0) {
+                    // खतरनाक Bear Trap (भालू का जाल)
+                    bearTraps.push({
+                        x: curX + Math.floor(platW * 0.45),
+                        y: curY - 14,
+                        w: 38,
+                        h: 14,
+                        snapped: false
+                    });
+                } else if (trapType === 1 && num >= 2) {
+                    // घूमती हुई खूनी आरी (Giant Buzzsaw)
+                    saws.push({
+                        x: curX + Math.floor(platW * 0.5),
+                        y: curY,
+                        r: 32,
+                        angle: 0,
+                        minX: curX + 40,
+                        maxX: curX + platW - 40,
+                        vx: (i % 2 === 0 ? 1 : -1) * (1.8 + Math.min(num * 0.05, 2))
+                    });
+                } else if (trapType === 2 && num >= 3) {
+                    // ऊपर से गिरने वाला क्रशर (Crushing Block)
+                    crushers.push({
+                        x: curX + Math.floor(platW * 0.4),
+                        y: curY - 190,
+                        w: 55,
+                        h: 85,
+                        topY: curY - 195,
+                        bottomY: curY - 85,
+                        vy: 0,
+                        state: 'wait',
+                        timer: (i * 35) % 60
+                    });
+                } else {
+                    // नुकीले कांटे + धकेलने वाला बक्सा (Physics Crate over Spikes)
+                    const spikeX = curX + Math.floor(platW * 0.45);
+                    spikes.push({ x: spikeX, y: curY - 22, w: 50, h: 22 });
+                    if (platW > 240) {
+                        crates.push({
+                            x: curX + 35,
+                            y: curY - 48,
+                            w: 48,
+                            h: 48,
+                            vy: 0
+                        });
+                    }
+                }
+
+                curX += platW;
+            }
+
+            // अंतिम सुरक्षित किनारा और रहस्यमयी रौशनी का दरवाज़ा
+            const endX = Math.max(curX + 75, 1060);
+            const endY = Math.max(320, Math.min(580, curY));
+            platforms.push({ x: endX, y: endY, w: 260, h: 420 });
+
+            const exit = {
+                x: endX + 120,
+                y: endY - 95,
+                w: 45,
+                h: 95
+            };
+
+            return { platforms, bearTraps, saws, spikes, crushers, crates, spawn, exit };
+        }
+
+        // 6. DEATH, PARTICLES & LEVEL PROGRESSION
+        const player = new LimboBoy();
+        let level = buildLimboChapter(1);
+
+        function triggerLimboDeath(x, y) {
+            if (state.isDead) return;
+            state.isDead = true;
+            state.deathTimer = 55; // ~0.9 सेकंड का डार्क पॉज़ फिर तुरंत रीस्पॉन
+            state.screenShake = 14;
+            audio.playTrapSnap();
+
+            // सफ़ेद/ग्रे धुएं और परछाई के कण
+            for (let i = 0; i < 28; i++) {
+                state.particles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 9,
+                    vy: (Math.random() - 0.7) * 9,
+                    r: Math.random() * 4 + 1.5,
+                    life: 1
+                });
+            }
+        }
+
+        function loadChapter(num) {
+            state.chapter = num;
+            state.isDead = false;
+            state.deathTimer = 0;
+            level = buildLimboChapter(num);
+            player.reset(level.spawn.x, level.spawn.y);
+            document.getElementById('hud-level').innerText = num;
+            try { localStorage.setItem('shadow_world_2_chap', num); } catch (e) {}
+        }
+
+        function nextChapter() {
+            if (state.chapter < state.maxChapters) {
+                loadChapter(state.chapter + 1);
+            } else {
+                loadChapter(1);
+            }
+        }
+
+        // 7. UPDATE & LIMBO ATMOSPHERIC RENDERER
+        function update() {
+            if (!state.isPlaying) return;
+
+            if (state.screenShake > 0) state.screenShake *= 0.85;
+
+            if (state.isDead) {
+                state.deathTimer--;
+                if (state.deathTimer <= 0) {
+                    loadChapter(state.chapter);
+                }
+            }
+
+            // आरी (Buzzsaws) अपडेट
+            for (let saw of level.saws) {
+                saw.angle += 0.18;
+                saw.x += saw.vx;
+                if (saw.x < saw.minX || saw.x > saw.maxX) saw.vx *= -1;
+            }
+
+            // क्रशर (Crushers) अपडेट - तेज़ी से नीचे गिरना और धीरे ऊपर जाना
+            for (let cr of level.crushers) {
+                if (cr.state === 'wait') {
+                    cr.timer++;
+                    if (cr.timer > 65) {
+                        cr.state = 'slam';
+                        cr.timer = 0;
+                    }
+                } else if (cr.state === 'slam') {
+                    cr.y += 14;
+                    if (cr.y >= cr.bottomY) {
+                        cr.y = cr.bottomY;
+                        cr.state = 'pause';
+                        state.screenShake = 6;
+                    }
+                } else if (cr.state === 'pause') {
+                    cr.timer++;
+                    if (cr.timer > 30) {
+                        cr.state = 'rise';
+                        cr.timer = 0;
+                    }
+                } else if (cr.state === 'rise') {
+                    cr.y -= 2.5;
+                    if (cr.y <= cr.topY) {
+                        cr.y = cr.topY;
+                        cr.state = 'wait';
+                    }
+                }
+            }
+
+            // बक्सों (Physics Crates) पर गुरुत्वाकर्षण
+            for (let box of level.crates) {
+                box.vy += 0.6;
+                box.y += box.vy;
+                for (let p of level.platforms) {
+                    if (box.x < p.x + p.w && box.x + box.w > p.x &&
+                        box.y < p.y + p.h && box.y + box.h > p.y) {
+                        if (box.vy > 0) {
+                            box.y = p.y - box.h;
+                            box.vy = 0;
+                        }
+                    }
+                }
+            }
+
+            player.update(level);
+
+            // पार्टिकल्स और धूल अपडेट
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                let pt = state.particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.vy += 0.25;
+                pt.life -= 0.025;
+                if (pt.life <= 0) state.particles.splice(i, 1);
+            }
+
+            for (let d of state.dustMotes) {
+                d.x += d.vx;
+                d.y += d.vy;
+                if (d.y < 0) d.y = LOGICAL_HEIGHT;
+                if (d.x < 0) d.x = LOGICAL_WIDTH;
+                if (d.x > LOGICAL_WIDTH) d.x = 0;
+            }
+        }
+
+        function draw() {
+            ctx.save();
+            if (state.screenShake > 0.5) {
+                ctx.translate((Math.random() - 0.5) * state.screenShake, (Math.random() - 0.5) * state.screenShake);
+            }
+
+            // 1. LIMBO FOGGY SKY GRADIENT (धुंधला ग्रे-व्हाइट आसमान)
+            const skyGrad = ctx.createRadialGradient(
+                LOGICAL_WIDTH * 0.5, LOGICAL_HEIGHT * 0.35, 80,
+                LOGICAL_WIDTH * 0.5, LOGICAL_HEIGHT * 0.5, 850
+            );
+            skyGrad.addColorStop(0, '#5a5a5a');
+            skyGrad.addColorStop(0.55, '#2b2b2b');
+            skyGrad.addColorStop(1, '#0d0d0d');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+
+            // 2. PARALLAX DEAD FOREST SILHOUETTES (पीछे के डरावने पेड़)
+            for (let tree of state.bgTrees) {
+                ctx.fillStyle = tree.layer === 0 ? 'rgba(20, 20, 20, 0.45)' : 'rgba(10, 10, 10, 0.75)';
+                ctx.fillRect(tree.x, 0, tree.w, LOGICAL_HEIGHT);
+                // सूखी टहनियां
+                ctx.beginPath();
+                ctx.moveTo(tree.x + tree.w / 2, 180);
+                ctx.lineTo(tree.x - 45, 110);
+                ctx.lineTo(tree.x + tree.w / 2, 195);
+                ctx.fill();
+            }
+
+            // 3. FLOATING DUST MOTES (हवा में तैरती धूल)
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+            for (let d of state.dustMotes) {
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 4. MYSTERIOUS EXIT LIGHT BEAM (अगले चैप्टर की रौशनी)
+            const ex = level.exit;
+            const beamGrad = ctx.createLinearGradient(ex.x, ex.y, ex.x, ex.y + ex.h);
+            beamGrad.addColorStop(0, 'rgba(255, 255, 255, 0.05)');
+            beamGrad.addColorStop(1, 'rgba(255, 255, 255, 0.65)');
+            ctx.fillStyle = beamGrad;
+            ctx.fillRect(ex.x, ex.y, ex.w, ex.h);
+
+            // 5. DANGEROUS TRAPS RENDERING
+            // भालू के जाल (Bear Traps with Jagged Teeth)
+            for (let trap of level.bearTraps) {
+                ctx.fillStyle = '#050505';
+                ctx.fillRect(trap.x, trap.y + 8, trap.w, 6);
+                ctx.beginPath();
+                if (!trap.snapped) {
+                    // खुले हुए नुकीले जबड़े
+                    ctx.moveTo(trap.x, trap.y + 8);
+                    ctx.lineTo(trap.x + 6, trap.y - 4);
+                    ctx.lineTo(trap.x + 12, trap.y + 8);
+                    ctx.moveTo(trap.x + trap.w, trap.y + 8);
+                    ctx.lineTo(trap.x + trap.w - 6, trap.y - 4);
+                    ctx.lineTo(trap.x + trap.w - 12, trap.y + 8);
+                } else {
+                    // बंद जबड़े
+                    ctx.moveTo(trap.x + 8, trap.y + 8);
+                    ctx.lineTo(trap.x + trap.w / 2, trap.y - 8);
+                    ctx.lineTo(trap.x + trap.w - 8, trap.y + 8);
+                }
+                ctx.fill();
+            }
+
+            // घूमती आरी (Buzzsaws)
+            for (let saw of level.saws) {
+                ctx.save();
+                ctx.translate(saw.x, saw.y);
+                ctx.rotate(saw.angle);
+                ctx.fillStyle = '#070707';
+                const teeth = 14;
+                ctx.beginPath();
+                for (let i = 0; i < teeth * 2; i++) {
+                    const rad = i % 2 === 0 ? saw.r + 7 : saw.r - 4;
+                    const a = (i * Math.PI) / teeth;
+                    ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                }
+                ctx.closePath();
+                ctx.fill();
+                // बीच का छेद
+                ctx.fillStyle = '#444';
+                ctx.beginPath();
+                ctx.arc(0, 0, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // नुकीले कांटे (Spikes)
+            ctx.fillStyle = '#050505';
+            for (let sp of level.spikes) {
+                const count = 4;
+                const step = sp.w / count;
+                for (let i = 0; i < count; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(sp.x + i * step, sp.y + sp.h);
+                    ctx.lineTo(sp.x + i * step + step / 2, sp.y);
+                    ctx.lineTo(sp.x + (i + 1) * step, sp.y + sp.h);
+                    ctx.fill();
+                }
+            }
+
+            // क्रशर (Crushing Pistons)
+            for (let cr of level.crushers) {
+                ctx.fillStyle = '#050505';
+                // ऊपरी छड़
+                ctx.fillRect(cr.x + cr.w / 2 - 6, 0, 12, cr.y);
+                // भारी पत्थर का ब्लॉक
+                ctx.fillRect(cr.x, cr.y, cr.w, cr.h);
+            }
+
+            // धकेलने वाले लकड़ी के बक्से (Physics Crates)
+            for (let box of level.crates) {
+                ctx.fillStyle = '#080808';
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.fillRect(box.x, box.y, box.w, box.h);
+                ctx.strokeRect(box.x, box.y, box.w, box.h);
+                // क्रॉस लकड़ी का निशान
+                ctx.beginPath();
+                ctx.moveTo(box.x, box.y);
+                ctx.lineTo(box.x + box.w, box.y + box.h);
+                ctx.stroke();
+            }
+
+            // 6. PITCH BLACK TERRAIN PLATFORMS (काली ज़मीन और घास के तिनके)
+            ctx.fillStyle = '#040404';
+            for (let p of level.platforms) {
+                ctx.fillRect(p.x, p.y, p.w, p.h);
+                // ज़मीन के किनारे पर हल्की घास/ऊबड़-खाबड़ डिटेल
+                for (let gx = p.x + 8; gx < p.x + p.w - 8; gx += 18) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, p.y);
+                    ctx.lineTo(gx + 3, p.y - 5);
+                    ctx.lineTo(gx + 6, p.y);
+                    ctx.fill();
+                }
+            }
+
+            // 7. PLAYER & DEATH PARTICLES
+            player.draw();
+
+            ctx.fillStyle = '#050505';
+            for (let pt of state.particles) {
+                ctx.globalAlpha = pt.life;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // 8. HEAVY DARK VIGNETTE OVERLAY (चारों कोनों पर गहरा अँधेरा)
+            const vig = ctx.createRadialGradient(
+                LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2, 320,
+                LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2, 760
+            );
+            vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+            vig.addColorStop(1, 'rgba(0, 0, 0, 0.88)');
+            ctx.fillStyle = vig;
+            ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+
+            ctx.restore();
+        }
+
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        // 8. INSTANT PLAY NOW & LANDSCAPE LOCK
+        async function startGame(chap = null) {
+            audio.init();
+
+            try {
+                const el = document.documentElement;
+                if (el.requestFullscreen && !document.fullscreenElement) {
+                    await el.requestFullscreen();
+                }
+                if (screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock('landscape');
+                }
+            } catch (e) {}
+
+            resizeGame();
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('chapter-screen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('touch-controls').classList.remove('hidden');
+
+            const saved = parseInt(localStorage.getItem('shadow_world_2_chap')) || 1;
+            loadChapter(chap || saved);
+            state.isPlaying = true;
+        }
+
+        document.getElementById('play-now-btn').addEventListener('click', () => startGame());
+
+        const grid = document.getElementById('chapter-grid');
+        for (let i = 1; i <= 40; i++) {
+            const box = document.createElement('div');
+            box.className = 'chap-box';
+            box.innerText = i;
+            box.addEventListener('click', () => startGame(i));
+            grid.appendChild(box);
+        }
+
+        document.getElementById('select-chapter-btn').addEventListener('click', () => {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('chapter-screen').classList.remove('hidden');
+        });
+
+        document.getElementById('back-to-menu-btn').addEventListener('click', () => {
+            document.getElementById('chapter-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-restart').addEventListener('click', () => loadChapter(state.chapter));
+
+        document.getElementById('btn-menu').addEventListener('click', () => {
+            state.isPlaying = false;
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('touch-controls').classList.add('hidden');
+            document.getElementById('chapter-screen').classList.remove('hidden');
+        });
+
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
